@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Little Sprig
 
-## Getting Started
+A plant based café website built with Next.js App Router, React, TypeScript and Tailwind CSS 4. It includes a live counter, click and collect ordering, a staff screen, a cake enquiry builder and a map.
 
-First, run the development server:
+## Run locally
 
-```bash
+Use Node.js 20 or later.
+
+```powershell
+npm install
+Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set a private value for `STAFF_PIN` in `.env.local` before opening `/staff`. The default database path creates `data/little-sprig.sqlite` automatically.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name | Purpose |
+| --- | --- |
+| `STAFF_PIN` | PIN required to sign in to the team screen |
+| `DATABASE_PATH` | SQLite file path, defaults to `data/little-sprig.sqlite` |
+| `NEXT_PUBLIC_CAKE_EMAIL` | Address used by the cake enquiry link |
+| `NEXT_PUBLIC_SITE_URL` | Canonical website address used by metadata and the sitemap |
 
-## Learn More
+## Data and hosting
 
-To learn more about Next.js, take a look at the following resources:
+The order and stock database is SQLite through `better-sqlite3`. Run this app on a Node server with a persistent writable disk, such as a small VPS or Fly.io or Railway with a volume. **Serverless hosts do not keep the SQLite file between instances and are not suitable for this setup.** Back up the database file as part of the deployment.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Online card payment is intentionally not included. Customers pay at the counter when they collect. Cake enquiries are sent by email.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The photo manifest is in `src/lib/photos.ts`. Add the owner supplied photographs to `public/photos` using the listed filenames. Until each file exists, its framed photo area shows its accessible description rather than a broken image.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```powershell
+npm run typecheck
+npm run lint
+npm run build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Routes
+
+The app includes `/`, `/today`, `/menu`, `/coffee`, `/cakes`, `/visit`, `/order`, `/order/[id]`, `/allergens`, `/privacy` and `/staff`. API routes provide counter stock, pickup slots, order status and staff actions. The staff screen is excluded from search indexing and requires the signed cookie issued after a valid PIN.
